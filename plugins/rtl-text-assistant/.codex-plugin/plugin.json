@@ -1,0 +1,33 @@
+{
+  "name": "rtl-text-assistant",
+  "version": "0.1.0+codex.20260616151003",
+  "description": "Improves Hebrew and other RTL text that contains English, code, URLs, paths, and product names.",
+  "author": {
+    "name": "Carmel Keysari"
+  },
+  "keywords": [
+    "rtl",
+    "bidi",
+    "hebrew",
+    "mixed-language"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "RTL Text Assistant",
+    "shortDescription": "Makes mixed Hebrew-English text easier to read.",
+    "longDescription": "RTL Text Assistant gives Codex rules and a local helper script for writing readable RTL prose with embedded English, commands, filenames, links, and product names.",
+    "developerName": "Carmel Keysari",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Transform"
+    ],
+    "defaultPrompt": [
+      "\u05e1\u05d3\u05e8 \u05dc\u05d9 \u05d0\u05ea \u05d4\u05db\u05d9\u05d5\u05d5\u05e0\u05d9\u05d5\u05ea \u05d1\u05d8\u05e7\u05e1\u05d8 \u05d4\u05d6\u05d4",
+      "\u05db\u05ea\u05d5\u05d1 \u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05e2\u05d1\u05e8\u05d9\u05ea \u05e2\u05dd \u05d0\u05e0\u05d2\u05dc\u05d9\u05ea \u05e7\u05e8\u05d9\u05d0\u05d4",
+      "Fix bidi in this Hebrew-English text"
+    ],
+    "brandColor": "#0F766E"
+  }
+}

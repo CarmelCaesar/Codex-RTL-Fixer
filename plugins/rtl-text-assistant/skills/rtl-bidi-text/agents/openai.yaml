@@ -1,0 +1,6 @@
+interface:
+  display_name: "RTL Text Assistant"
+  short_description: "Write readable Hebrew and other RTL prose with embedded English, code, URLs, paths, product names, versions, and status labels."
+  default_prompt: "Before sending Hebrew chat text with English technical values, keep natural Hebrew word order, separate chip-prone values, and apply invisible bidi isolation."
+policy:
+  allow_implicit_invocation: true
