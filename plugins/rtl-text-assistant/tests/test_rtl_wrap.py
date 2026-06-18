@@ -92,11 +92,11 @@ class RtlWrapTests(unittest.TestCase):
             self.assertIn(rtl_wrap.LRI, line)
             self.assertIn(rtl_wrap.PDI, line)
 
-        self.assertEqual(lines[4], "שורה עברית בלבד נשארת רגילה.")
         self.assertIn(f"סטטוס {rtl_wrap.LRI}Codex{rtl_wrap.PDI} תקין", lines[0])
         self.assertIn(f"קובץ {rtl_wrap.LRI}ZIP{rtl_wrap.PDI} מתוקן", lines[1])
         self.assertIn(f"{rtl_wrap.LRI}npm{rtl_wrap.NBSP}run{rtl_wrap.NBSP}dev{rtl_wrap.PDI}", lines[2])
         self.assertIn(f"{rtl_wrap.LRI}https://example.com/docs?{rtl_wrap.WJ}lang={rtl_wrap.WJ}en{rtl_wrap.PDI}", lines[3])
+        self.assertEqual(lines[4], f"{rtl_wrap.RLM}{rtl_wrap.RLE}שורה עברית בלבד נשארת רגילה.{rtl_wrap.PDF}")
 
     def test_rtl_review_output_keeps_diagnostic_lines_ordered(self) -> None:
         text = "\n".join(
@@ -120,6 +120,40 @@ class RtlWrapTests(unittest.TestCase):
         self.assertIn(f"לפני {rtl_wrap.LRI}build{rtl_wrap.NBSP}3.{rtl_wrap.PDI}", lines[1])
         self.assertIn(f"כמו {rtl_wrap.LRI}CAD/CAM{rtl_wrap.PDI}", lines[2])
         self.assertIn(f"ו-{rtl_wrap.LRI}ANSI/Latin-1{rtl_wrap.PDI}", lines[2])
+
+    def test_right_aligns_hebrew_only_lines(self) -> None:
+        wrapped = rtl_wrap.wrap_document("שורה עברית בלבד")
+
+        self.assertEqual(wrapped, f"{rtl_wrap.RLM}{rtl_wrap.RLE}שורה עברית בלבד{rtl_wrap.PDF}")
+
+    def test_markdown_list_markers_stay_valid_while_item_text_is_rtl(self) -> None:
+        text = "\n".join(
+            [
+                "- פריט עברי",
+                "- פריט ZIP מתוקן",
+                "1. שלב עברי",
+                "- [ ] משימה פתוחה",
+            ]
+        )
+
+        wrapped = rtl_wrap.wrap_document(text)
+        lines = wrapped.splitlines()
+
+        self.assertEqual(lines[0], f"- {rtl_wrap.RLM}{rtl_wrap.RLE}פריט עברי{rtl_wrap.PDF}")
+        self.assertEqual(
+            lines[1],
+            f"- {rtl_wrap.RLM}{rtl_wrap.RLE}פריט {rtl_wrap.LRI}ZIP{rtl_wrap.PDI} מתוקן{rtl_wrap.PDF}",
+        )
+        self.assertEqual(lines[2], f"1. {rtl_wrap.RLM}{rtl_wrap.RLE}שלב עברי{rtl_wrap.PDF}")
+        self.assertEqual(lines[3], f"- [ ] {rtl_wrap.RLM}{rtl_wrap.RLE}משימה פתוחה{rtl_wrap.PDF}")
+
+    def test_markdown_headings_keep_marker_while_heading_text_is_rtl(self) -> None:
+        wrapped = rtl_wrap.wrap_document("## כותרת ZIP")
+
+        self.assertEqual(
+            wrapped,
+            f"## {rtl_wrap.RLM}{rtl_wrap.RLE}כותרת {rtl_wrap.LRI}ZIP{rtl_wrap.PDI}{rtl_wrap.PDF}",
+        )
 
     def test_wraps_codex_progress_terms_from_screenshot_regression(self) -> None:
         text = "\n".join(
@@ -167,6 +201,11 @@ class RtlWrapTests(unittest.TestCase):
         self.assertFalse(wrapped.startswith(rtl_wrap.RLE))
         self.assertTrue(wrapped.startswith(rtl_wrap.RLM))
         self.assertIn(f"{rtl_wrap.LRI}design{rtl_wrap.NBSP}system{rtl_wrap.PDI}", wrapped)
+
+    def test_can_disable_right_alignment_for_hebrew_only_lines(self) -> None:
+        wrapped = rtl_wrap.wrap_document("שורה עברית בלבד", right_align_rtl_text=False)
+
+        self.assertEqual(wrapped, "שורה עברית בלבד")
 
     def test_keeps_fenced_code_blocks_unchanged(self) -> None:
         text = "לפני\n```bash\nnpm run dev\n```\nאחרי OpenAI API\n"

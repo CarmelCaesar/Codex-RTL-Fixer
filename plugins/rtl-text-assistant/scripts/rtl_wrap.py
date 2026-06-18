@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wrap LTR fragments in RTL prose with Unicode bidi isolates.
+"""Right-align RTL prose and wrap LTR fragments with Unicode bidi isolates.
 
 The script preserves fenced code blocks and inline code contents. It is meant for
 human-readable prose, not source files or structured data.
@@ -37,6 +37,12 @@ LTR_RUN_RE = re.compile(
     rf"(?<![{LRI}{RLI}{FSI}])({TOKEN}(?:{RUN_SEPARATOR}{TOKEN})*{TRAILING_PUNCTUATION})"
 )
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
+MARKDOWN_PREFIX_RES = (
+    re.compile(r"^([ \t]{0,3}>[ \t]?)(.*)$"),
+    re.compile(r"^([ \t]{0,3}#{1,6}[ \t]+)(.+)$"),
+    re.compile(r"^([ \t]{0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+)(.*)$"),
+    re.compile(r"^([ \t]{0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+)(.+)$"),
+)
 SPECIAL_SPAN_RE = re.compile(
     rf"[{LRI}{RLI}{FSI}][^{PDI}]*{PDI}|`+.*?`+|!?\[[^\]\n]*\]\([^\)\n]+\)"
 )
@@ -68,6 +74,7 @@ def wrap_document(
     keep_ltr_spaces: bool = False,
     add_rtl_mark: bool = True,
     isolate_rtl_paragraphs: bool = True,
+    right_align_rtl_text: bool = True,
 ) -> str:
     lines = text.splitlines(keepends=True)
     in_fence = False
@@ -87,14 +94,42 @@ def wrap_document(
             output.append(line)
             continue
 
-        wrapped = wrap_ltr_runs(body, keep_ltr_spaces=keep_ltr_spaces)
-        if isolate_rtl_paragraphs and _needs_rtl_paragraph_isolate(wrapped):
-            wrapped = f"{RLE}{wrapped}{PDF}"
-        if add_rtl_mark and _needs_leading_rtl_mark(wrapped):
-            wrapped = f"{RLM}{wrapped}"
+        wrapped = _wrap_line_body(
+            body,
+            keep_ltr_spaces=keep_ltr_spaces,
+            add_rtl_mark=add_rtl_mark,
+            isolate_rtl_paragraphs=isolate_rtl_paragraphs,
+            right_align_rtl_text=right_align_rtl_text,
+        )
         output.append(f"{wrapped}{newline}")
 
     return "".join(output)
+
+
+def _wrap_line_body(
+    body: str,
+    *,
+    keep_ltr_spaces: bool,
+    add_rtl_mark: bool,
+    isolate_rtl_paragraphs: bool,
+    right_align_rtl_text: bool,
+) -> str:
+    prefix, content = _split_markdown_prefix(body)
+    if _is_wrapped_isolate(content):
+        return body
+
+    wrapped = wrap_ltr_runs(content, keep_ltr_spaces=keep_ltr_spaces)
+    if isolate_rtl_paragraphs and _needs_rtl_paragraph_isolate(
+        wrapped,
+        right_align_rtl_text=right_align_rtl_text,
+    ):
+        wrapped = f"{RLE}{wrapped}{PDF}"
+    if add_rtl_mark and _needs_leading_rtl_mark(
+        wrapped,
+        right_align_rtl_text=right_align_rtl_text,
+    ):
+        wrapped = f"{RLM}{wrapped}"
+    return f"{prefix}{wrapped}"
 
 
 def _wrap_plain_segment(segment: str, *, keep_ltr_spaces: bool) -> str:
@@ -127,12 +162,29 @@ def _split_newline(line: str) -> tuple[str, str]:
     return body, line[len(body) :]
 
 
-def _needs_leading_rtl_mark(line: str) -> bool:
-    return HEBREW_RE.search(line) is not None and _contains_ltr(line)
+def _split_markdown_prefix(value: str) -> tuple[str, str]:
+    prefix_parts: list[str] = []
+    rest = value
+
+    while rest:
+        for pattern in MARKDOWN_PREFIX_RES:
+            match = pattern.match(rest)
+            if match:
+                prefix_parts.append(match.group(1))
+                rest = match.group(2)
+                break
+        else:
+            break
+
+    return "".join(prefix_parts), rest
 
 
-def _needs_rtl_paragraph_isolate(line: str) -> bool:
-    return HEBREW_RE.search(line) is not None and _contains_ltr(line)
+def _needs_leading_rtl_mark(line: str, *, right_align_rtl_text: bool) -> bool:
+    return HEBREW_RE.search(line) is not None and (right_align_rtl_text or _contains_ltr(line))
+
+
+def _needs_rtl_paragraph_isolate(line: str, *, right_align_rtl_text: bool) -> bool:
+    return HEBREW_RE.search(line) is not None and (right_align_rtl_text or _contains_ltr(line))
 
 
 def _is_wrapped_isolate(value: str) -> bool:
@@ -182,6 +234,11 @@ def main() -> int:
         action="store_true",
         help="Do not wrap mixed RTL/LTR prose lines with an RTL paragraph isolate.",
     )
+    parser.add_argument(
+        "--no-right-align",
+        action="store_true",
+        help="Do not force an RTL base direction for Hebrew-only prose lines.",
+    )
     args = parser.parse_args()
 
     source_path: Path | None = None
@@ -200,6 +257,7 @@ def main() -> int:
         keep_ltr_spaces=args.keep_spaces,
         add_rtl_mark=not args.no_rtl_mark,
         isolate_rtl_paragraphs=not args.no_paragraph_isolate,
+        right_align_rtl_text=not args.no_right_align,
     )
 
     if args.in_place:

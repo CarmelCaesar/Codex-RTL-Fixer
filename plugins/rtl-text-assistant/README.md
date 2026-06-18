@@ -11,7 +11,9 @@ Local Codex plugin for writing readable Hebrew/RTL prose with embedded English, 
 - Exposes an MCP tool named `fix_rtl_text` for deterministic formatting.
 - Keeps English inline in Hebrew prose instead of forcing separated layout.
 - Wraps mixed prose lines with explicit RTL paragraph embedding so the paragraph base direction stays Hebrew in Codex Desktop.
+- Right-aligns every Hebrew/RTL prose line by giving Hebrew-only lines the same RTL paragraph base direction.
 - Uses Unicode bidi isolates around inline LTR fragments when needed.
+- Preserves Markdown list and heading markers while applying RTL direction to the item or heading text, so bullets can appear on the right with text to their left.
 - Keeps multi-word LTR phrases together with non-breaking spaces in prose.
 - Prevents awkward URL query breaks with Unicode word joiners while still allowing long URLs/paths to wrap.
 - Leaves spaces inside paths as normal spaces and adds zero-width break hints so long local paths can wrap cleanly.
@@ -44,7 +46,8 @@ python3 plugins/rtl-text-assistant/scripts/rtl_wrap.py path/to/file.md --in-plac
 Use `--keep-spaces` when you want ordinary spaces inside wrapped LTR phrases,
 `--no-rtl-mark` when you do not want the helper to add a leading RTL mark, and
 `--no-paragraph-isolate` when you only want LTR fragments isolated without
-wrapping the full mixed prose line.
+wrapping the full mixed prose line. Use `--no-right-align` to keep Hebrew-only
+lines unchanged while still fixing mixed Hebrew/LTR lines.
 
 The output may contain invisible `U+2066`, `U+2069`, `U+200F`, `U+202B`,
 `U+202C`, `U+2060`, and `U+200B` characters, plus `U+00A0` non-breaking spaces

@@ -36,9 +36,11 @@ class McpServerTests(unittest.TestCase):
         tools = responses[1]["result"]["tools"]
         self.assertEqual(tools[0]["name"], "fix_rtl_text")
         self.assertIn("progress updates", tools[0]["description"])
+        self.assertIn("Right-aligns Hebrew/RTL prose lines", tools[0]["description"])
         self.assertIn("Xcode", tools[0]["description"])
         self.assertIn("DFACE/SOLID", tools[0]["description"])
         self.assertIn("text", tools[0]["inputSchema"]["required"])
+        self.assertIn("rightAlignRtlText", tools[0]["inputSchema"]["properties"])
 
     def test_tool_call_formats_mixed_hebrew_english_text(self) -> None:
         responses = run_server(
@@ -62,6 +64,26 @@ class McpServerTests(unittest.TestCase):
         self.assertIn("\u200f\u202b", text)
         self.assertIn("\u2066npm\u00a0run\u00a0dev\u2069", text)
         self.assertIn("\u2066http://localhost:3000\u2069", text)
+
+    def test_tool_call_right_aligns_hebrew_list_item_text(self) -> None:
+        responses = run_server(
+            [
+                {
+                    "jsonrpc": "2.0",
+                    "id": "call-list",
+                    "method": "tools/call",
+                    "params": {
+                        "name": "fix_rtl_text",
+                        "arguments": {
+                            "text": "- פריט עברי",
+                        },
+                    },
+                }
+            ]
+        )
+
+        text = responses[0]["result"]["structuredContent"]["text"]
+        self.assertEqual(text, "- \u200f\u202bפריט עברי\u202c")
 
     def test_tool_call_rejects_non_string_text(self) -> None:
         responses = run_server(

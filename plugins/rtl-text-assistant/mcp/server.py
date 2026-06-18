@@ -60,7 +60,15 @@ def handle_initialize(request_id: Any, params: dict[str, Any] | None) -> None:
                 "Use fix_rtl_text before every Hebrew/RTL assistant-authored chat message "
                 "that contains English, code, URLs, paths, version strings, status labels, "
                 "build tools, file types, or command output. This applies to progress "
-                "updates and final answers, not only explicit user requests."
+                "updates and final answers, not only explicit user requests. For progress "
+                "updates with several app, platform, file, folder, or version names, split "
+                "the Hebrew text into shorter lines or separated labels before sending. "
+                "The formatter also gives every Hebrew/RTL prose line an RTL base direction "
+                "for right-aligned text and keeps Markdown list item text under that direction "
+                "so bullets can render on the right in surfaces that honor text direction. "
+                "For market, crypto, FX, and trend bullets, avoid pipe-separated mixed "
+                "Hebrew/LTR lines and use separate Hebrew labels for tickers, prices, "
+                "percentages, timestamps, and sources."
             ),
         },
     )
@@ -77,9 +85,14 @@ def handle_tools_list(request_id: Any) -> None:
                     "description": (
                         "Return Hebrew/RTL prose with invisible Unicode bidi isolation around "
                         "English, code identifiers, URLs, paths, versions, and other LTR fragments. "
+                        "Right-aligns Hebrew/RTL prose lines by default and preserves Markdown "
+                        "list markers while applying RTL direction to the item text. "
                         "Use this before sending Hebrew progress updates or final answers that "
                         "mention tools such as Xcode, SwiftPM, sandbox-exec, DXF, DFACE/SOLID, "
-                        "or other technical values. Preserves fenced code blocks and copyable code contents."
+                        "macOS, iPad/iPhone, README.md, Applications, Beez, or other technical values. "
+                        "For market and trend output, keep tickers such as BTC/USD and source names "
+                        "such as Google Trends in separate labeled lines when the surrounding prose is Hebrew. "
+                        "Preserves fenced code blocks and copyable code contents."
                     ),
                     "inputSchema": {
                         "type": "object",
@@ -104,6 +117,14 @@ def handle_tools_list(request_id: Any) -> None:
                             "isolateRtlParagraphs": {
                                 "type": "boolean",
                                 "description": "Wrap mixed RTL/LTR prose lines with RTL embedding controls.",
+                                "default": True,
+                            },
+                            "rightAlignRtlText": {
+                                "type": "boolean",
+                                "description": (
+                                    "Force Hebrew/RTL prose lines, including Markdown list item text, "
+                                    "to use an RTL base direction for right alignment."
+                                ),
                                 "default": True,
                             },
                         },
@@ -144,6 +165,11 @@ def handle_tool_call(request_id: Any, params: dict[str, Any] | None) -> None:
             isolate_rtl_paragraphs=require_bool(
                 arguments.get("isolateRtlParagraphs"),
                 "isolateRtlParagraphs",
+                True,
+            ),
+            right_align_rtl_text=require_bool(
+                arguments.get("rightAlignRtlText"),
+                "rightAlignRtlText",
                 True,
             ),
         )

@@ -1,7 +1,7 @@
 {
   "name": "rtl-text-assistant",
-  "version": "0.1.0+codex.20260616151003",
-  "description": "Improves Hebrew and other RTL text that contains English, code, URLs, paths, and product names.",
+  "version": "0.1.0+codex.20260618125328",
+  "description": "Right-aligns Hebrew and other RTL text and improves embedded English, code, URLs, paths, and product names.",
   "author": {
     "name": "Carmel Keysari"
   },
@@ -15,8 +15,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "RTL Text Assistant",
-    "shortDescription": "Makes mixed Hebrew-English text easier to read.",
-    "longDescription": "RTL Text Assistant gives Codex rules and a local helper script for writing readable RTL prose with embedded English, commands, filenames, links, and product names.",
+    "shortDescription": "Right-aligns Hebrew and mixed RTL text.",
+    "longDescription": "RTL Text Assistant gives Codex rules and a local helper script for writing right-aligned RTL prose with right-side bullets and readable embedded English, commands, filenames, links, and product names.",
     "developerName": "Carmel Keysari",
     "category": "Productivity",
     "capabilities": [
