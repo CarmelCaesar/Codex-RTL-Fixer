@@ -46,7 +46,10 @@ MARKDOWN_PREFIX_RES = (
 SPECIAL_SPAN_RE = re.compile(
     rf"[{LRI}{RLI}{FSI}][^{PDI}]*{PDI}|`+.*?`+|!?\[[^\]\n]*\]\([^\)\n]+\)"
 )
-HEBREW_RE = re.compile(r"[\u0590-\u05FF]")
+RTL_SCRIPT_RE = re.compile(
+    r"[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]"
+)
+HEBREW_RE = RTL_SCRIPT_RE
 
 
 def wrap_ltr_runs(text: str, *, keep_ltr_spaces: bool = False) -> str:
@@ -201,14 +204,14 @@ def _looks_like_file_path(value: str) -> bool:
         return False
     if len(value) > 240:
         return False
-    if HEBREW_RE.search(value) and "/" not in value:
+    if RTL_SCRIPT_RE.search(value) and "/" not in value:
         return False
     return True
 
 
 def _first_strong_direction(value: str) -> str | None:
     for char in value:
-        if "\u0590" <= char <= "\u05FF":
+        if RTL_SCRIPT_RE.search(char):
             return "rtl"
         if ("A" <= char <= "Z") or ("a" <= char <= "z"):
             return "ltr"

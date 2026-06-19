@@ -126,6 +126,11 @@ class RtlWrapTests(unittest.TestCase):
 
         self.assertEqual(wrapped, f"{rtl_wrap.RLM}{rtl_wrap.RLE}שורה עברית בלבד{rtl_wrap.PDF}")
 
+    def test_right_aligns_arabic_only_lines(self) -> None:
+        wrapped = rtl_wrap.wrap_document("هذا نص عربي")
+
+        self.assertEqual(wrapped, f"{rtl_wrap.RLM}{rtl_wrap.RLE}هذا نص عربي{rtl_wrap.PDF}")
+
     def test_markdown_list_markers_stay_valid_while_item_text_is_rtl(self) -> None:
         text = "\n".join(
             [

@@ -57,18 +57,17 @@ def handle_initialize(request_id: Any, params: dict[str, Any] | None) -> None:
                 "version": "0.1.0",
             },
             "instructions": (
-                "Use fix_rtl_text before every Hebrew/RTL assistant-authored chat message "
-                "that contains English, code, URLs, paths, version strings, status labels, "
-                "build tools, file types, or command output. This applies to progress "
-                "updates and final answers, not only explicit user requests. For progress "
-                "updates with several app, platform, file, folder, or version names, split "
-                "the Hebrew text into shorter lines or separated labels before sending. "
-                "The formatter also gives every Hebrew/RTL prose line an RTL base direction "
-                "for right-aligned text and keeps Markdown list item text under that direction "
-                "so bullets can render on the right in surfaces that honor text direction. "
-                "For market, crypto, FX, and trend bullets, avoid pipe-separated mixed "
-                "Hebrew/LTR lines and use separate Hebrew labels for tickers, prices, "
-                "percentages, timestamps, and sources."
+                "Use fix_rtl_text before every Hebrew, Arabic, or other RTL assistant-authored "
+                "Cursor chat message that contains English, code, URLs, paths, version strings, "
+                "status labels, build tools, file types, or command output. This applies to "
+                "progress updates and final answers, not only explicit user requests. For "
+                "progress updates with several app, platform, file, folder, or version names, "
+                "split the RTL text into shorter lines or separated labels before sending. "
+                "The formatter gives every RTL prose line an RTL base direction for right-aligned "
+                "text and keeps Markdown list item text under that direction so bullets can "
+                "render on the right in surfaces that honor text direction. For market, crypto, "
+                "FX, and trend bullets, avoid pipe-separated mixed RTL/LTR lines and use "
+                "separate RTL labels for tickers, prices, percentages, timestamps, and sources."
             ),
         },
     )

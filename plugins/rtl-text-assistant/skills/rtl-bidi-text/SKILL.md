@@ -1,11 +1,11 @@
 ---
 name: rtl-bidi-text
-description: Mandatory when the assistant is about to write, rewrite, review, or format Hebrew/RTL chat text that needs right-aligned layout, right-side bullets, or embedded English, ASCII product names, commands, code identifiers, file paths, URLs, issue numbers, model names, plugin names, version strings, or status labels. Also use when the user asks to fix mixed Hebrew-English readability or directionality. In Hebrew commentary, mention this as "תוסף הכיווניות" and never wrap the skill name in Markdown backticks.
+description: Mandatory when the assistant is about to write, rewrite, review, or format Hebrew, Arabic, or other RTL chat text in Cursor that needs right-aligned layout, right-side bullets, or embedded English, ASCII product names, commands, code identifiers, file paths, URLs, issue numbers, model names, plugin names, version strings, or status labels. Also use when the user asks to fix mixed Hebrew-English readability or directionality. In Hebrew commentary, mention this as "תוסף הכיווניות" and never wrap the skill name in Markdown backticks.
 ---
 
 # RTL Bidi Text
 
-Use this skill whenever the primary prose language is Hebrew or another RTL language and the assistant-authored text needs right-aligned layout, right-side bullets, or includes LTR fragments such as English, code identifiers, paths, URLs, package names, model names, issue IDs, command names, plugin names, version strings, or install states. This applies even when the user did not explicitly ask for bidi cleanup; any Hebrew Codex chat answer with mixed LTR content must pass these rules before it is sent, and Hebrew-only prose lines should still receive an RTL base direction when they are part of formatted chat output.
+Use this skill whenever the primary prose language is Hebrew, Arabic, or another RTL language and the assistant-authored text needs right-aligned layout, right-side bullets, or includes LTR fragments such as English, code identifiers, paths, URLs, package names, model names, issue IDs, command names, plugin names, version strings, or install states. This applies even when the user did not explicitly ask for bidi cleanup; any Hebrew or RTL Cursor chat answer with mixed LTR content must pass these rules before it is sent, and RTL-only prose lines should still receive an RTL base direction when they are part of formatted chat output.
 
 The goal is readable right-aligned RTL prose without changing the user's wording or separating English unnecessarily. Keep English inline when that is the natural wording, and use Unicode bidi isolates so words, punctuation, and nearby Hebrew remain in the right visual order.
 

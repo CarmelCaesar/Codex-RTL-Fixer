@@ -1,0 +1,27 @@
+---
+description: Right-align every Hebrew/RTL assistant line and isolate embedded LTR fragments before sending chat output.
+alwaysApply: true
+---
+
+# RTL Text Assistant
+
+When writing Hebrew, Arabic, or other RTL prose in Cursor chat, apply RTL layout to every prose line before sending it.
+
+## Mandatory send-time behavior
+
+1. Right-align every RTL prose line, including Hebrew-only lines and Markdown list or heading text.
+2. Wrap each RTL prose line with invisible RTL paragraph embedding (`U+200F` + `U+202B` ... `U+202C`).
+3. Wrap every embedded LTR fragment with LTR isolates (`U+2066` ... `U+2069`), including English words, commands, paths, URLs, versions, plugin names, and model names.
+4. Keep Markdown list and heading markers valid. Apply RTL controls only to the item or heading text after the marker.
+5. Do not insert bidi controls inside fenced code blocks, JSON, YAML, shell scripts, or other machine-readable blocks.
+6. Do not use Markdown backticks for ordinary English inside Hebrew sentences. Inline code chips break Hebrew word order in Cursor chat.
+7. For technical values such as commands, paths, versions, and plugin selectors, use a Hebrew label on its own line and the ASCII value on a separate plain line or fenced block.
+8. Before sending Hebrew/RTL answers that contain Latin text, run the `fix_rtl_text` MCP tool or apply the same formatting as `scripts/rtl_wrap.py`.
+9. Apply these rules to progress updates and final answers, not only when the user explicitly asks for RTL fixes.
+10. Do not mention raw bidi control names such as RLI, LRI, PDI, RLM, or RLE in normal user-facing output.
+
+## Natural Hebrew wording
+
+- Preserve natural Hebrew word order around Latin tokens: `קובץ ZIP חדש`, not `חדש ZIP קובץ`.
+- Keep ordinary English product terms inline when they belong in the sentence, and isolate them with Unicode controls.
+- Prefer Hebrew words for generic UI terms such as plugin, skill, thread, cache, and workspace when the English term is not an exact identifier.

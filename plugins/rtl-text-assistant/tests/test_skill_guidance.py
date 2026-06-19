@@ -118,8 +118,8 @@ class SkillGuidanceTests(unittest.TestCase):
         self.assertIn("plugin names", header)
         self.assertIn("version strings", header)
         self.assertIn("status labels", header)
-        self.assertIn("any Hebrew Codex chat answer with mixed LTR content must pass these rules", skill)
-        self.assertIn("Hebrew-only prose lines should still receive an RTL base direction", skill)
+        self.assertIn("any Hebrew or RTL Cursor chat answer with mixed LTR content must pass these rules", skill)
+        self.assertIn("RTL-only prose lines should still receive an RTL base direction", skill)
 
     def test_skill_guidance_does_not_put_hebrew_in_fenced_code_blocks(self) -> None:
         skill = SKILL_PATH.read_text(encoding="utf-8")

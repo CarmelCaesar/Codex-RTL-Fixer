@@ -1,0 +1,22 @@
+{
+  "name": "rtl-text-assistant",
+  "version": "1.0.0",
+  "description": "Right-aligns Hebrew, Arabic, and other RTL text in every Cursor assistant line and isolates embedded English, code, URLs, and paths.",
+  "author": {
+    "name": "Carmel Keysari"
+  },
+  "license": "MIT",
+  "keywords": [
+    "rtl",
+    "bidi",
+    "hebrew",
+    "arabic",
+    "mixed-language",
+    "right-align"
+  ],
+  "rules": "./rules/",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp.json"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "rtl-text-assistant-marketplace",
+  "owner": {
+    "name": "Carmel Keysari"
+  },
+  "metadata": {
+    "description": "Cursor plugins for readable Hebrew and RTL chat output."
+  },
+  "plugins": [
+    {
+      "name": "rtl-text-assistant",
+      "source": "plugins/rtl-text-assistant",
+      "description": "Right-aligns every Hebrew/RTL assistant line and fixes mixed Hebrew-English directionality.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": ["rtl", "bidi", "hebrew", "arabic", "right-align"]
+    }
+  ]
+}
