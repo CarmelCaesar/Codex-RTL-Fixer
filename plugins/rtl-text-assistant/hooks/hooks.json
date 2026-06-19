@@ -5,6 +5,12 @@
       {
         "command": "python3 ./hooks/session_start.py"
       }
+    ],
+    "stop": [
+      {
+        "command": "python3 ./hooks/stop_validate_rtl.py",
+        "loop_limit": 1
+      }
     ]
   }
 }

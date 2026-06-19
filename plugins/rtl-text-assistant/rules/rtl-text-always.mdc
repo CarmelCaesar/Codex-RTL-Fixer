@@ -20,7 +20,16 @@ When writing Hebrew, Arabic, or other RTL prose in Cursor chat, apply RTL layout
 9. Apply these rules to progress updates and final answers, not only when the user explicitly asks for RTL fixes.
 10. Do not mention raw bidi control names such as RLI, LRI, PDI, RLM, or RLE in normal user-facing output.
 
-## Natural Hebrew wording
+## Mandatory workflow
+
+Before sending any Hebrew, Arabic, or other RTL answer:
+
+1. Draft the answer in natural RTL wording.
+2. Pipe the full draft through `python3 plugins/rtl-text-assistant/scripts/format_chat.py`.
+3. Send only the formatted output from that script.
+4. Never send Hebrew prose without invisible RTL paragraph embedding on every prose line.
+
+If the answer contains Latin technical values, keep Hebrew labels on separate lines and put ASCII values on their own plain line or fenced block.
 
 - Preserve natural Hebrew word order around Latin tokens: `קובץ ZIP חדש`, not `חדש ZIP קובץ`.
 - Keep ordinary English product terms inline when they belong in the sentence, and isolate them with Unicode controls.
